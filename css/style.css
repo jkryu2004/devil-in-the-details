@@ -1,0 +1,369 @@
+/* ---------- fonts (bundled from the brand guidelines) ---------- */
+@font-face { font-family: 'Valeria Secret'; src: url(../assets/fonts/ValeriaSecret-Regular.ttf) format('truetype'); font-display: block; }
+@font-face { font-family: 'PP NeueBit'; src: url(../assets/fonts/PPNeueBit-Bold.otf) format('opentype'); font-display: block; }
+@font-face { font-family: 'PP Cirka'; src: url(../assets/fonts/PPCirka-Variable.ttf) format('truetype'); font-weight: 100 900; font-display: block; }
+
+:root {
+  --lime: #B5D85E;
+  --lime-text: #EFFFC8;   /* light lime for running text on dark backgrounds (lines, fills and display titles stay --lime) */
+  --pink: #9B4AA6;
+  --pink-rgb: 155, 74, 166;
+  --violet: #4F2D96;
+  --sky: #A8CAFF;       /* tertiary support for the blue: highlights, and blue text on dark */
+  --cream: #EFEAE0;
+  --ink: #2C1A55;
+  --pale: #F7FAE4;
+  --night: #211327;
+  --table: #17112E;
+  /* dither texture over the flat dark purple: a 4x4 ordered-dither tile (2px squares) in two slightly lighter purples.
+     Change the two fill colours to make it stronger/softer, or set --dither: none to turn it off. */
+  /* tabletop story icons: a grain of light + dark dots (drawn in js/table.js), blended with soft-light so it adds texture without darkening.
+     --obj-dither-strength: 0 = off, .3 = subtle, .6 = strong */
+  --obj-dither-strength: .35;
+  --dither: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'><rect x='0' y='0' width='2' height='2' fill='%233A2449'/><rect x='4' y='0' width='2' height='2' fill='%232E1B38'/><rect x='0' y='4' width='2' height='2' fill='%232E1B38'/><rect x='4' y='4' width='2' height='2' fill='%233A2449'/></svg>");
+
+  --f-display: 'Valeria Secret', 'Didot', serif;
+  --f-pixel: 'PP NeueBit', ui-monospace, monospace;
+  --f-body: 'PP Cirka', Georgia, serif;
+}
+/* accent B: blue tertiary instead of pink */
+body[data-accent="blue"] { --pink: #4A58D3; --pink-rgb: 74, 88, 211; }
+/* accent as TEXT: same as the accent, except blue gets lifted to --sky (#A8CAFF) on dark backgrounds for legibility */
+body { --pink-text: var(--pink); }
+body[data-accent="blue"] #screen-table,
+body[data-accent="blue"] .card,
+body[data-accent="blue"][data-theme="dark"] .log { --pink-text: var(--sky); }
+
+body[data-theme="light"] { --bg: var(--pale); --fg: var(--violet); --line: var(--violet); --hud: var(--pale); }
+body[data-theme="dark"]  { --bg: var(--night); --fg: var(--lime-text); --line: var(--lime);   --hud: var(--night); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--violet); color: var(--fg); font-family: var(--f-body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.display, .card h3, .overlay .panel h3 { font-family: var(--f-display); font-weight: 400; letter-spacing: -0.01em; line-height: 1.3; margin: 0;
+  /* Valeria Secret: lowercase keys = the clean caps from the guidelines, uppercase keys = ornate swash caps */
+  text-transform: lowercase; }
+.pixel { font-family: var(--f-pixel); }
+
+/* film grain over everything */
+.grain {
+  position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .28; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-3%)} 60%{transform:translate(-2%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)} }
+
+.screen { position: fixed; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+.screen.active { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+
+/* ---------- title ---------- */
+#screen-title { background: var(--table); display: grid; place-items: center; }
+.frame { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--pink); }
+.frame-png { display: none; image-rendering: pixelated; }
+.frame-png.on { display: block; }
+.title-wrap { position: relative; text-align: center; }
+.title { color: var(--lime); font-size: clamp(56px, 10.5vh, 136px); line-height: 1.28; }
+.title-wrap .title { animation: flicker 6s infinite; }
+.title-orn { height: 1.38em; width: auto; aspect-ratio: 456 / 380; margin-left: .15em; vertical-align: baseline; color: var(--sky); }   /* 1.13× cap height, sits on the baseline (as on the artboard) */
+body[data-frame="pixel"] .title-orn { display: none; }
+@keyframes flicker { 0%,93%,100%{opacity:1} 94%{opacity:.75} 95%{opacity:1} 97%{opacity:.85} }
+.btn-lime {
+  margin-top: 3.5vh; background: var(--lime); color: var(--violet); border: 0; padding: 7px 14px 5px;
+  font-family: var(--f-pixel); font-size: 24px; letter-spacing: .02em; border-radius: 3px;
+  transition: background .15s, color .15s;
+}
+.btn-lime:hover, .btn-lime:focus-visible { background: var(--lime-text); color: var(--violet); outline: none; }   /* lime → the pale yellow of the back arrow's hover (BEGIN JOURNEY, START, TRY AGAIN) */
+
+/* ---------- headline table ---------- */
+#screen-table { background: var(--table); display: grid; place-items: center; overflow: hidden; }
+.table-stage { position: relative; container-type: inline-size; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; }
+#tableCanvas, .table-bg, .lamp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }   /* fills the whole window */
+.table-head { position: absolute; left: 3.2%; top: 4%; color: var(--lime); pointer-events: none; z-index: 6; }
+.table-head h2 { font-size: 2.9cqw; }
+.table-head p { margin: .9cqw 0 0; color: var(--pink-text); font-size: 1.65cqw; }
+.table-objects { position: absolute; inset: 0; }
+
+/* each object is its own container: everything inside is sized in % of the object's width (cqw),
+   so changing an object's w in HEADLINES scales the whole thing */
+.obj {
+  position: absolute; container-type: inline-size; transform: rotate(var(--r)); transition: transform .25s cubic-bezier(.3,1.6,.5,1), filter .25s;
+  cursor: pointer; border: 0; padding: 0; background: none; text-align: left;
+}
+/* shadow on the pixel paper only (not the live text on top of it) */
+.obj .clip-art { filter: drop-shadow(8px 10px 0 rgba(5,2,15,.55)); transition: filter .25s; }
+.obj:hover .clip-art, .obj:focus-visible .clip-art { filter: drop-shadow(14px 20px 0 rgba(5,2,15,.5)); }
+.obj:hover, .obj:focus-visible { transform: translateY(-8px); outline: none; z-index: 9 !important; }
+.obj .tag {
+  position: absolute; left: 50%; bottom: -38px; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--f-pixel); font-size: max(18px, 1.05vw); background: var(--lime); color: var(--violet); padding: 2px 8px 0;
+  opacity: 0; transition: opacity .2s;
+}
+.case-doja .tag { left: calc(100% + 18px); bottom: 50%; transform: translateY(50%); }   /* phone sits near the bottom edge: tag goes to its right */
+.obj.locked .tag { background: var(--pink); color: var(--cream); }
+.obj:hover .tag, .obj:focus-visible .tag { opacity: 1; }
+.obj .year { font-family: var(--f-pixel); font-size: 5.5cqw; opacity: .7; }
+
+.paper {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(79,45,150,.04) 3px 4px),
+    linear-gradient(160deg, #F6E3B8, #E9C98E 70%, #D9AF6E);
+  color: #3A2160; padding: 4.5cqw 5cqw; clip-path: polygon(0 2%, 4% 0, 30% 1%, 62% 0, 100% 1.5%, 99% 40%, 100% 98%, 70% 100%, 35% 99%, 2% 100%, 0 60%);
+}
+.paper .hl { font-family: var(--f-pixel); line-height: .9; margin: 1.2cqw 0 2.5cqw; font-size: 11.5cqw; }
+.paper .sub { font-family: var(--f-pixel); line-height: .95; margin: 0 0 3cqw; font-size: 5.6cqw; }
+.lines { height: 14cqw; background: repeating-linear-gradient(180deg, rgba(58,33,96,.45) 0 .9cqw, transparent .9cqw 2.7cqw); width: 100%; }
+.lines.short { width: 62%; }
+.clip-photo { width: 19cqw; height: 17cqw; background: #8b6a4a; float: right; margin: 0 0 2cqw 3cqw; position: relative; overflow: hidden; }
+.clip-photo::after { content:''; position:absolute; inset: 22% 28% 0; border-radius: 50% 50% 0 0; background:#4a3424; }
+
+.phone {
+  width: 100%; height: 100%; background: #0d0a18; border-radius: 16cqw; padding: 6cqw; box-shadow: inset 0 0 0 2cqw #3b345a;
+}
+.phone .screen-in { width: 100%; height: 100%; border-radius: 11cqw; padding: 20cqw 6cqw 6cqw; background: linear-gradient(170deg, #5b3fa3, var(--pink) 60%, #B5D85E); position: relative; }
+.phone .clock { font-family: var(--f-pixel); color: var(--cream); font-size: 22cqw; text-align: center; line-height: 1; }
+.phone .notif { margin-top: 12cqw; background: rgba(247,250,228,.88); color: var(--ink); border-radius: 6cqw; padding: 5cqw 6cqw; font-family: var(--f-pixel); font-size: 10cqw; line-height: .95; }
+.phone .notif b { display: block; font-size: 8.5cqw; opacity: .65; margin-bottom: 2.5cqw; }
+
+.tweet { background: #F7FAE4; color: var(--ink); padding: 4.5cqw 5cqw; border-radius: 1.3cqw; }
+.tweet .who { display: flex; gap: 2.5cqw; align-items: center; font-family: var(--f-pixel); font-size: 5.6cqw; line-height: 1; }
+.tweet .who .year { font-size: 5cqw; }
+.tweet .av { width: 9.5cqw; height: 9.5cqw; border-radius: 50%; background: var(--pink); flex: none; }
+.tweet .hl { font-family: var(--f-pixel); font-size: 10cqw; line-height: .9; margin: 3.5cqw 0; }
+.tweet .stats { font-family: var(--f-pixel); font-size: 5.5cqw; display: flex; gap: 4.5cqw; opacity: .7; }
+
+.obj-phone .stamp { font-size: 15cqw; border-width: 1.6cqw; right: -10%; bottom: 10%; }
+.stamp {
+  position: absolute; right: -6%; bottom: 8%; transform: rotate(-14deg); font-family: var(--f-pixel); font-size: 7.5cqw;
+  color: var(--pink); border: .9cqw solid var(--pink); padding: .5cqw 2.5cqw 0; background: rgba(247,250,228,.6);
+}
+
+/* ---------- game ---------- */
+#screen-game { background: var(--bg); color: var(--fg); display: grid; grid-template-columns: 70.25% 1fr; transition: opacity .6s, background .4s; }
+.stage { display: grid; grid-template-rows: auto 1fr; border-right: 1.5px solid var(--line); min-height: 0; }
+.hud { background: var(--hud); border-bottom: 1.5px solid var(--line); padding: 2.4vh 2.6vw 2.2vh; display: flex; flex-direction: column;
+  /* space between the name and the bars = space between the bars and the line below (2.2vh padding + the 1.5px line);
+     the extra .11 × the name's font size makes up for the display font's letters sitting a little below their own box */
+  gap: calc(2.2vh + 1.5px + clamp(24px, 3.4vh, 42px) * .11); }
+.who { font-size: clamp(24px, 3.4vh, 42px); line-height: 1.1; transition: opacity .3s; }
+/* back arrow (assets/ui/Arrowback.png) sits left of the name; the name shifts right to make room */
+.hud-top { display: flex; align-items: center; gap: clamp(14px, 1.3vw, 22px); }
+.back { flex: none; display: grid; place-items: center; height: clamp(24px, 3.4vh, 42px); aspect-ratio: 83 / 93; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; transition: transform .2s; }
+/* the arrow's shape comes from your PNG; its colour always matches the name (lime in dark mode) */
+.back { position: relative; }
+/* canvas: js/main.js paints Arrowback.png in the button's colour. Absolutely positioned so the canvas's own pixel size
+   can never feed back into the button's size (that loop made the arrow stretch and grow) */
+.back-icon { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+body[data-theme="dark"] .back { color: var(--lime); }
+.back:hover, .back:focus-visible, body[data-theme="dark"] .back:hover, body[data-theme="dark"] .back:focus-visible { color: var(--lime-text); }   /* lighter yellow on hover */
+.back:hover, .back:focus-visible { transform: translateX(-4px); outline: none; }
+.back:focus-visible .back-icon { filter: drop-shadow(0 0 3px currentColor); }
+body[data-theme="dark"] .who { color: var(--lime); }   /* character name stays lime like the other display titles */
+.meters { display: flex; gap: 8%; }
+.meter { flex: 1; display: flex; align-items: center; gap: 10px; font-family: var(--f-pixel); font-size: clamp(18px, 2.4vh, 24px); }
+.meter span { white-space: nowrap; }
+.bar { flex: 1; height: 18px; border: 1.5px solid var(--pink); border-radius: 12px; padding: 3px; }
+.bar i { display: block; height: 100%; width: 30%; background: var(--pink); border-radius: 9px; transition: width 1s cubic-bezier(.5,0,.2,1); }
+.bar.bump { animation: bump .5s; }
+@keyframes bump { 30% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(var(--pink-rgb),.3); } }
+
+.viewport { position: relative; overflow: hidden; min-height: 0; background: var(--night); }   /* solid dark purple behind every scene, minigame and card */
+.art { position: absolute; inset: 0; }
+.art > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: url(#duotone); transition: opacity .8s ease; }
+.art .pixel-art { image-rendering: pixelated; }
+.art > .own-art, .art.flashback > .own-art, body[data-accent="blue"] .art.flashback > .own-art { filter: none; }   /* your drawn scenes keep their own colours */
+.art.flashback > * { filter: url(#duotone-pink); }
+body[data-accent="blue"] .art.flashback > * { filter: url(#duotone-blue); }
+/* unused */ .art .ph-label { position: absolute; left: 16px; bottom: 12px; inset: auto auto 12px 16px; width: auto; height: auto; filter: none; font-family: var(--f-pixel); font-size: 15px; color: var(--violet); background: rgba(247,250,228,.8); padding: 2px 6px 0; }
+
+.maze { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
+.viewport.maze-on .art { opacity: 0; }
+.art { transition: opacity .4s ease; }
+/* cards, minigames and pop-ups fade in instead of popping on */
+@keyframes viewIn { from { opacity: 0; } }
+/* minigames: what was showing fades out to the background colour, then the minigame fades in (and the reverse on the way out) */
+.viewport .card, .viewport .maze-scene { transition: opacity .38s ease; }
+.viewport.dip .art, .viewport.dip .card, .viewport.maze-out .maze-scene { opacity: 0; }
+/* a card or feed covering a scene: hide the scene underneath at once, so it can't show through while the card fades out */
+.viewport.card-on.dip .art { transition: none; opacity: 0; }
+.viewport.maze-on .maze-scene, .viewport.card-on .card.fade-in { animation: viewIn .45s ease both; }
+.overlay.on { animation: viewIn .3s ease both; }
+/* ornate maze screen: pixel-art trace of your mock-up (arch + framed board, assets/ui/maze-surround.png),
+   fitted to the viewport; the maze sits inside the board's cream interior */
+.viewport { container-type: size; }
+.viewport.maze-on { background: var(--night); }
+.maze-scene { display: none; position: absolute; inset: 0; margin: auto; aspect-ratio: 484 / 302;
+  width: min(100cqw, calc(100cqh * 484 / 302)); height: auto;
+  background: url(../assets/ui/maze-surround.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.viewport.maze-on .maze-scene { display: block; }
+.maze-slot { position: absolute; left: 11.78%; top: 24.50%; width: 76.45%; height: 63.58%; }   /* board interior, just clear of the corner ornaments */
+
+.card { position: absolute; inset: 0; display: none; overflow: auto; padding: 7% 8%; background: var(--violet); color: var(--lime-text); }
+.viewport.card-on .card { display: block; }
+.card h3 { font-family: var(--f-display); font-weight: 400; text-transform: lowercase; font-size: clamp(36px, 6vh, 76px); line-height: 1.28; margin: 0 0 3vh; }
+.card h4 { font-family: var(--f-pixel); font-size: 26px; color: var(--pink-text); margin: 4vh 0 1vh; letter-spacing: .02em; }
+.card p { font-size: clamp(16px, 2.1vh, 21px); line-height: 1.25; max-width: 34em; margin: 0 0 1.2em; color: var(--pale); }
+.card .sentence { font-family: var(--f-pixel); font-size: clamp(20px, 3vh, 32px); line-height: 1; color: var(--lime-text); }
+.card .sentence div { padding: 1.6vh 0; border-bottom: 1.5px solid rgba(181,216,94,.35); display: flex; justify-content: space-between; gap: 24px; }
+.card .sentence div b { font-weight: 400; color: var(--pale); }
+.card .src { font-family: var(--f-pixel); font-size: 19px; color: var(--pink-text); }
+.card .src a { color: var(--lime-text); }
+.card blockquote { margin: 3vh 0; padding-left: 18px; border-left: 4px solid var(--pink); font-size: clamp(17px, 2.3vh, 23px); color: var(--lime-text); }
+
+/* ---------- case-file folder (your mock-up) ----------
+   Positions are % of the scene area, measured from the mock-up (2000×1429). Fixed colours from it:
+   page #301E58, folder #502F99, spine #3E2279, back sheets #CBCDC1 / #A2A397, front paper #EFEAE0, ink #4A58D3. */
+.card:has(.case-folder) { padding: 0; overflow: hidden; background: #301E58; }
+.case-folder { position: absolute; inset: 0; overflow: hidden; --ink: #4A58D3; }
+.case-folder > div { position: absolute; }
+.cf-folder { left: 7.95%; top: 8.1%; right: 0; bottom: 0; background: #502F99; }
+.cf-tab { left: 3.65%; top: 15.45%; width: 5%; height: 28%; background: #502F99; border-radius: 1.1cqw 0 0 1.1cqw; }
+.cf-spine { left: 75.2%; top: 8.1%; width: 4.8%; bottom: 0; background: linear-gradient(90deg, #3E2279, #3F2478 45%, #4F2E96); }
+.cf-right-back { left: 77.75%; top: 22.3%; width: 40%; height: 120%; background: #A2A397; transform: rotate(-2.2deg); transform-origin: 0 0; }
+.cf-right { left: 79.85%; top: 16.6%; width: 40%; height: 120%; background: #CBCDC1; transform: rotate(-2.2deg); transform-origin: 0 0; }
+.cf-back { left: 10%; top: 15.95%; width: 60.6%; height: 120%; background: #CBCDC1; transform: rotate(-3.8deg); transform-origin: 0 0; }
+.cf-paper { left: 14.1%; top: 13.5%; width: 59.6%; bottom: 0; background: #EFEAE0; }
+.cf-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;
+  --clip: 6.3cqh;                                                   /* text disappears here, just inside the paper's top edge */
+  padding: var(--clip) 0 8cqh;
+  -webkit-mask: linear-gradient(transparent var(--clip), #000 var(--clip)); mask: linear-gradient(transparent var(--clip), #000 var(--clip)); }
+.cf-scroll::-webkit-scrollbar { display: none; }
+/* scroll bar on the right of the paper: light purple-grey track and thumb, square ends to match the pixel UI */
+.cf-bar { position: absolute; right: 4.2%; top: calc(var(--clip, 6.3cqh) + 1cqh); bottom: 5cqh; width: max(6px, .55cqw);
+  background: #E0DAE6; cursor: pointer; touch-action: none; }
+.cf-bar[hidden] { display: none; }
+.cf-thumb { position: absolute; left: 0; right: 0; top: 0; background: #A79FBF; transition: background .2s; }
+.cf-bar:hover .cf-thumb { background: #8E85AD; }
+.cf-text { margin-left: 8.65%; width: 74%; color: var(--ink); }
+.case-folder :is(p, blockquote) { text-wrap: pretty; }   /* no one-word last lines (also glued in js: caseFolderNoOrphans) */
+.case-folder h3 { font-family: var(--f-body); font-weight: 400; text-transform: none; letter-spacing: -0.02em; text-wrap: balance;   /* tracking -2; balanced lines = no one-word last line */
+  font-size: max(30px, 6cqw); line-height: 1.05; color: var(--ink); margin: 0 0 max(16px, 3.4cqw);
+  width: 117%; }   /* titles get more of the paper's width than the body text (real titles are longer than the mock-up's) */
+.case-folder h4 { font-family: var(--f-pixel); text-transform: lowercase; letter-spacing: 0;
+  font-size: max(24px, 3.6cqw); line-height: .9; color: var(--ink); margin: max(26px, 5cqw) 0 max(8px, 1.1cqw); }
+.case-folder h3 + h4 { margin-top: 0; }
+.case-folder p { font-family: var(--f-body); font-size: max(15px, 1.6cqw); line-height: 1.15; max-width: none; color: var(--ink); margin: 0 0 1em; }
+.case-folder p b { font-weight: 650; }
+.case-folder blockquote { font-family: var(--f-body); font-style: italic; font-size: max(17px, 1.9cqw); line-height: 1.2; color: var(--ink);
+  margin: max(22px, 3.4cqw) 0; padding-left: 1.2cqw; border-left: 4px solid var(--ink); }
+.case-folder .src { font-family: var(--f-pixel); font-size: max(17px, 1.6cqw); line-height: 1.1; color: var(--ink); opacity: .85; }
+.case-folder .src a { color: var(--ink); }
+.case-folder .sentence { font-family: var(--f-pixel); font-size: max(20px, 2.6cqw); line-height: 1; color: var(--ink); }
+.case-folder .sentence div { border-bottom: 1.5px solid rgba(74,88,211,.35); }
+.case-folder .sentence div b { color: var(--ink); }
+
+.overlay { position: absolute; inset: 0; display: none; place-items: center; background: rgba(33,19,39,.72); z-index: 3; container-type: size; }
+.overlay.on { display: grid; }
+.overlay .panel { position: relative; color: #4A58D3; text-align: center; overflow: hidden;
+  --pw: min(max(540px, 47cqw), 94cqw, calc(88cqh * 540 / 318));          /* card width; height is locked to the artwork's 540:318 */
+  width: var(--pw); height: calc(var(--pw) * 318 / 540);
+  container-type: inline-size; padding: calc(var(--pw) * .1067) 0 calc(var(--pw) * .15); display: flex;   /* bottom = ornament zone, kept clear */   /* no side padding, so 1cqw = 1% of the card width below */ flex-direction: column; align-items: center; justify-content: flex-start;
+  background: url(../assets/ui/popup-frame.png) center / 100% 100% no-repeat; image-rendering: pixelated; }   /* frame = pixel-art trace of your mock-up */
+.overlay .panel h3 { font-family: var(--f-display); font-weight: 400; text-transform: lowercase; font-size: 9.05cqw; line-height: 1.3; margin: 0 0 2.1cqw; color: #4A58D3; }   /* spacing measured from your reference card, in % of card width */
+.overlay .panel p { font-family: var(--f-body); font-size: calc(3.3cqw * var(--fit, 1)); line-height: 1.2; margin: 0 0 3.4cqw; max-width: 69cqw; text-wrap: balance; }
+.overlay .panel .keys { font-family: var(--f-pixel); font-size: max(15px, 2.4cqw); line-height: 1; color: #8597C6; margin: 1.1cqw 0 0; max-width: none; }   /* min 15px so it stays readable */
+.overlay .panel .btn-lime { margin-top: 0; font-size: max(14px, 2.3cqw); min-width: 14.2cqw; padding: 1.25cqw 3cqw 1.07cqw; }
+
+/* feed (viral outrage) */
+/* sizes are in cqw (% of the comment area's width) so the comments scale with the screen instead of staying fixed-size on big monitors */
+.feed { position: absolute; inset: 0; overflow: hidden; padding: 4% 10%; display: flex; flex-direction: column; justify-content: flex-end; gap: min(1.4cqw, 2.4cqh); background: var(--night); container-type: size; }
+.feed .post { background: var(--pale); color: var(--ink); padding: min(1.4cqw, 2.4cqh) min(2.2cqw, 3.6cqh); border-radius: 2px; animation: rise .5s cubic-bezier(.2,1.4,.4,1) both; max-width: 74cqw; }
+.feed .post:nth-child(even) { align-self: flex-end; }
+.feed .post .h { font-family: var(--f-pixel); font-size: max(13px, min(2.1cqw, 3.5cqh)); color: var(--pink); }
+.feed .post .t { font-family: var(--f-pixel); font-size: max(17px, min(3.2cqw, 5.3cqh)); line-height: .95; margin-top: .4cqw; }
+.feed .post.news { background: var(--lime); }
+.feed .post.news .h { color: var(--violet); }
+@keyframes rise { from { opacity: 0; transform: translateY(30px) scale(.96); } }
+
+/* ---------- dialogue log ---------- */
+.log { overflow-y: auto; padding: 0 2.4vw; scroll-behavior: smooth; scrollbar-width: thin; }
+.log-inner { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 3.6vh; padding: 6vh 0 5vh; }
+.log p.narr { font-size: clamp(17px, 2.55vh, 27px); line-height: 1.17; margin: 0; animation: fadeup .6s both; }
+.log p.narr.speech { padding-left: 14px; border-left: 3px solid var(--pink); }
+/* dark mode: blue gets its sky support colour wherever it sits on the dark background */
+body[data-accent="blue"][data-theme="dark"] .bar i { background: var(--sky); }
+body[data-accent="blue"][data-theme="dark"] .log p.narr.speech { border-left-color: var(--sky); }
+.log p.narr .spk { display: block; font-family: var(--f-pixel); font-size: .95em; color: var(--pink-text); margin-bottom: 4px; }
+.log p.narr.thought { font-style: italic; opacity: .9; }
+.log ul.facts { margin: 0; padding-left: 1.1em; font-size: clamp(15px, 2.1vh, 22px); line-height: 1.2; animation: fadeup .6s both; }
+.log .sys { font-family: var(--f-pixel); font-size: clamp(18px, 2.4vh, 25px); color: var(--pink-text); line-height: 1; animation: fadeup .4s both; }
+.log .divider { font-family: var(--f-pixel); font-size: clamp(18px, 2.35vh, 23px); color: var(--pink-text); text-align: center; white-space: nowrap; overflow: hidden; animation: fadeup .4s both; }
+.log .choices { display: flex; flex-direction: column; align-items: stretch; gap: 10px; animation: fadeup .6s .15s both; }
+/* gothic panels: double rule (2px outer, 1px inner) + pixel corner notches; hovered/chosen panel gets
+   the pointed "eye" finials on each side. Ornament pixels are 3 screen px. */
+.orn { position: absolute; width: calc(var(--w) * var(--px, 3px)); height: calc(var(--h) * var(--px, 3px)); pointer-events: none; }
+.orn .x { fill: var(--line); } .orn .p { fill: var(--pink); } .orn .o { fill: var(--cbg, var(--bg)); }
+.choices .crest { position: relative; align-self: center; margin-bottom: -26px; z-index: 2; --cbg: var(--bg); }
+.choice {
+  --cbg: var(--bg); position: relative; width: 100%; background: var(--cbg); color: var(--fg); text-align: center;
+  border: 2px solid var(--line); box-shadow: inset 0 0 0 4px var(--cbg), inset 0 0 0 5px var(--line);
+  font-family: var(--f-pixel); font-size: clamp(20px, 2.7vh, 28px); line-height: .95; padding: 17px 42px 15px; transition: background .15s, color .15s;
+}
+.choice .cn { --px: 2px; }
+.choice .tl { left: 8px; top: 8px; } .choice .tr { right: 8px; top: 8px; } .choice .bl { left: 8px; bottom: 8px; } .choice .br { right: 8px; bottom: 8px; }
+.choice .side { top: 50%; opacity: 0; transition: opacity .15s, transform .2s; }
+.choice .side.l { left: -20px; transform: translate(6px, -50%); } .choice .side.r { right: -20px; transform: translate(-6px, -50%); }
+/* hover / keyboard focus: translucent tint of the line colour */
+.choice:hover:not(:disabled), .choice:focus-visible, .choice.chosen { --cbg: color-mix(in srgb, var(--line) 12%, var(--bg)); outline: none; }
+/* clicked option in dark mode — toggle with the "select A / B" button (body[data-select]) */
+body[data-theme="dark"][data-select="a"] :is(.choice, .crest).chosen { --cbg: #4A58D3; --pink: var(--lime); color: var(--lime); }                  /* A: blue fill, lime text */
+body[data-theme="dark"][data-select="b"] :is(.choice, .crest).chosen { --cbg: var(--lime); --line: #4A58D3; color: #4A58D3; }                     /* B: lime fill, blue text + blue frame */
+/* crest: lines and enclosed fill follow the side finials (rules above); its open areas above the box stay page background */
+.orn .u { fill: var(--bg); }
+body.show-sides .choice .side, .choice:hover .side, .choice:focus-visible .side, .choice.chosen .side { opacity: 1; transform: translate(0, -50%); }
+.choice.chosen { color: var(--pink-text); }
+.choice:disabled { cursor: default; }
+.choice.ghost { border-style: dashed; }
+.dpad { display: none; align-self: center; grid-template-columns: repeat(3, 48px); gap: 6px; animation: fadeup .4s both; }
+.dpad.on { display: grid; }
+.dpad button { height: 48px; border: 1.5px solid var(--line); background: transparent; font-family: var(--f-pixel); font-size: 24px; }
+.dpad button:active { background: var(--fg); color: var(--bg); }
+@keyframes fadeup { from { opacity: 0; transform: translateY(12px); } }
+
+
+@media (max-width: 820px) {
+  #screen-game { grid-template-columns: 1fr; grid-template-rows: 56vh 1fr; }
+  .stage { border-right: 0; border-bottom: 1.5px solid var(--line); }
+}
+.clip-art { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.clip-art.clip-image { image-rendering: auto; filter: none; }   /* hand-made artwork: smooth, shadow already in the file */
+.obj-decor { position: absolute; pointer-events: none; }
+.clip-dither { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: soft-light; opacity: var(--obj-dither-strength); }
+/* the WM3 newspaper: scales up and comes to the front on hover instead of lifting */
+.obj:is(.obj-image, .obj-placeholder) { transform-origin: 50% 50%; }
+.obj:is(.obj-image, .obj-placeholder):hover, .obj:is(.obj-image, .obj-placeholder):focus-visible { transform: scale(1.12); }
+.obj.obj-image:hover .clip-art, .obj.obj-image:focus-visible .clip-art { filter: none; }
+.art-holder { min-height: 4vw; position: relative; }
+.clip-text { position: absolute; left: 50%; top: 50%; container-type: inline-size; pointer-events: none; }
+.evidence-tape { position: absolute; overflow: hidden; white-space: nowrap; background: var(--lime); color: var(--violet); border: solid #7fa13a;
+  font-family: var(--f-pixel); line-height: 1; display: flex; align-items: center; padding-left: .3em; box-sizing: border-box; }
+.clip-text span { position: absolute; white-space: pre; line-height: 1; -webkit-font-smoothing: antialiased; }
+
+/* placeholder cards for cases without artwork yet: flat cream paper with just the headline (matches the mock-up) */
+.obj-placeholder .art-holder { position: absolute; inset: 0; }
+.ph-card {
+  position: absolute; inset: 0; transform: rotate(var(--tilt, 0deg)); background: #EFEAE0; color: var(--violet);
+  display: flex; align-items: center; justify-content: center; padding: 8cqw 18cqw;
+}
+.ph-title { font-family: var(--f-body); font-size: 5.6cqw; line-height: 1.05; }
+.case-doja .ph-card { padding: 10cqw 12cqw; } .case-doja .ph-title { font-size: 9.5cqw; }
+
+/* ---------- ornate lose screen (WM3 verdict), from your mock-up ----------
+   frame = your title border in the periwinkle tones (assets/ui/card-frame.png); lamb = pixel art (assets/ui/lamb.png).
+   Positions are % of the frame, measured from the mock-up. */
+.viewport.card-on .card:has(.ornate-card) { display: grid; place-items: center; padding: 0; background: var(--night); overflow: hidden; container-type: size; }
+.ornate-card { position: relative; width: min(98cqw, calc(100cqh * 1016 / 521));   /* frame pushed out to the edges for breathing room */
+  aspect-ratio: 1016 / 521; container-type: inline-size;
+  background: url(../assets/ui/card-frame.png) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.ornate-card .oc-text { position: absolute; left: 13%; top: 28.5%; width: 38%; }
+.ornate-card h3 { font-family: var(--f-display); font-weight: 400; text-transform: lowercase; color: #A8CAFF; font-size: 4.7cqw; line-height: 1.5; margin: 0 0 1.6cqw; }
+.ornate-card p { font-family: var(--f-body); color: #EFFFC8; font-size: max(15px, 1.75cqw); line-height: 1.2; margin: 0 0 1.7cqw; max-width: none; }
+.ornate-card h3.oc-long { font-size: 3.3cqw; line-height: 1.5; }   /* the two-line "escaped" title */
+.ornate-card .oc-art { position: absolute; left: 56%; top: 29.5%; width: 32%; height: auto; image-rendering: pixelated; }
+
+/* ---------- dither texture on the flat dark-purple UI (dark mode) ----------
+   fixed attachment keeps the dots lined up across panels, so neighbouring areas join seamlessly */
+body[data-theme="dark"] :is(#screen-game, .hud, .viewport, .feed, .viewport.card-on .card:has(.ornate-card)),
+body[data-theme="dark"] .choice:not(:hover, :focus-visible, .chosen) {
+  background-image: var(--dither); background-size: 8px 8px; background-attachment: fixed;
+}

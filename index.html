@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devil in the Details</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="dark" data-frame="flourish" data-accent="blue" data-select="b">
+
+  <!-- shared SVG filters: duotone treatment for every cutscene image -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="duotone" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+        <feComponentTransfer>
+          <!-- 6-step ramp (matches the booklet photo grade): ink, violet, ACCENT (set by js/main.js), lime, sky, sky (#A8CAFF highlights) -->
+          <feFuncR id="dtR" type="discrete" tableValues="0.17 0.31 0.61 0.71 0.659 0.659"/>
+          <feFuncG id="dtG" type="discrete" tableValues="0.10 0.18 0.29 0.85 0.792 0.792"/>
+          <feFuncB id="dtB" type="discrete" tableValues="0.33 0.59 0.65 0.37 1.0 1.0"/>
+        </feComponentTransfer>
+      </filter>
+      <!-- flashbacks: violet → pink → cream -->
+      <filter id="duotone-pink" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.17 0.31 0.61 0.61 0.94"/>
+          <feFuncG type="discrete" tableValues="0.10 0.18 0.29 0.29 0.92"/>
+          <feFuncB type="discrete" tableValues="0.33 0.59 0.65 0.65 0.88"/>
+        </feComponentTransfer>
+      </filter>
+      <!-- flashbacks with accent B: violet → blue → sky #A8CAFF -->
+      <filter id="duotone-blue" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0"/>
+        <feComponentTransfer>
+          <feFuncR type="discrete" tableValues="0.17 0.31 0.29 0.29 0.659"/>
+          <feFuncG type="discrete" tableValues="0.10 0.18 0.35 0.35 0.792"/>
+          <feFuncB type="discrete" tableValues="0.33 0.59 0.83 0.83 1.0"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ============ TITLE ============ -->
+  <section id="screen-title" class="screen active">
+    <canvas id="titleCanvas" class="table-bg" width="320" height="180"></canvas>
+    <svg id="frame" class="frame" fill="none" aria-hidden="true"></svg>
+    <canvas id="frameCanvas" class="frame frame-png" aria-hidden="true"></canvas>
+    <div class="title-wrap">
+      <h1 class="display title">Devil in<svg class="title-orn" id="titleOrn" fill="none" aria-hidden="true"></svg><br>the Details</h1>
+      <button class="btn-lime" id="begin">BEGIN JOURNEY</button>
+    </div>
+  </section>
+
+  <!-- ============ HEADLINE TABLE ============ -->
+  <section id="screen-table" class="screen">
+    <canvas id="tableCanvas" width="320" height="180"></canvas>
+    <div class="table-stage" id="tableStage">
+      <div class="table-objects" id="tableObjects"></div>
+      <header class="table-head">
+        <h2 class="display">Devil in the Details</h2>
+        <p class="pixel">pick a headline. find out who it was really about.</p>
+      </header>
+    </div>
+    <canvas id="lampCanvas" class="lamp-canvas" aria-hidden="true"></canvas>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="stage">
+      <header class="hud">
+        <div class="hud-top">
+          <button class="back" id="back" type="button" aria-label="Back to the tabletop" title="Back to the tabletop"><canvas class="back-icon"></canvas></button>
+          <h2 class="display who" id="who">Damien Echols</h2>
+        </div>
+        <div class="meters">
+          <div class="meter"><span id="meterALabel">risk</span><div class="bar"><i id="meterA"></i></div></div>
+          <div class="meter"><span id="meterBLabel">self discovery</span><div class="bar"><i id="meterB"></i></div></div>
+        </div>
+      </header>
+      <div class="viewport" id="viewport">
+        <div class="art" id="art"></div>
+        <!-- maze screen: pixel-art trace of your mock-up (arch + board frame), with the maze in the board -->
+        <div class="maze-scene" id="mazeScene"><div class="maze-slot"><canvas id="maze" class="maze" width="432" height="336"></canvas></div></div>
+        <div class="card" id="card"></div>
+        <div class="overlay" id="overlay"></div>
+      </div>
+    </div>
+    <aside class="log" id="log"><div class="log-inner" id="logInner"></div></aside>
+  </section>
+
+  <script src="js/scenes.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/frame-art.js"></script>
+  <script src="js/frame.js"></script>
+  <script src="js/table.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
