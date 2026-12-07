@@ -561,26 +561,27 @@ const STORIES = {
 /* objects on the headline table — x / y / w are % of the 16:9 table area; r = rotation in degrees */
 const HEADLINES = [
   // kind: news (front-page clipping) | clip (small torn clipping) | print (printed screenshot) | phone
-  // x / y / w are % of the 16:9 table; r = rotation; z = stacking order. Text is drawn into pixel art by js/table.js.
+  // x / y / w are % of the 16:9 table; r = rotation; z = stacking order.
+  // p = { x, y, w }: where it sits on phones held upright (% of a tall 9:16 table). Leave it out to reuse x / y / w. Text is drawn into pixel art by js/table.js.
   // kind 'image' = your own finished artwork from assets/ (src), shown as-is; ar = height / width of the file.
   // decor: true = set dressing (not clickable, no hover). WM3 group follows your mock-up: cassette behind the
   // newspaper, VHS stack on top of it (z 6). Only the newspaper opens the case; on hover it scales up and comes to the front.
-  { id: 'wm3-tape', kind: 'image', decor: true, x: 23.9, y: 44.5, w: 21.4, ar: 2043 / 2762, z: 2,
+  { id: 'wm3-tape', kind: 'image', decor: true, x: 23.9, y: 44.5, w: 21.4, p: { x: 56, y: 45, w: 38 }, ar: 2043 / 2762, z: 2,
     src: 'assets/ui/metallica%20casette.png' },
-  { id: 'wm3-vhs', kind: 'image', decor: true, x: 48.1, y: 32.8, w: 25.4, ar: 1968 / 3279, z: 6,
+  { id: 'wm3-vhs', kind: 'image', decor: true, x: 48.1, y: 32.8, w: 25.4, p: { x: 0, y: 42.5, w: 44 }, ar: 1968 / 3279, z: 6,
     src: 'assets/ui/casette%20stack.png' },
-  { id: 'wm3', kind: 'image', story: 'wm3', year: '1993', x: 33, y: 51.5, w: 34.8, ar: 2480 / 4181, z: 5,
+  { id: 'wm3', kind: 'image', story: 'wm3', year: '1993', x: 33, y: 51.5, w: 34.8, p: { x: 6, y: 57.5, w: 76 }, ar: 2480 / 4181, z: 5,
     src: 'assets/ui/WM3%20NEWSPAPER.png',
     hl: 'The West Memphis Chronicle: Devil Worshipping Teens Sacrifice Three 8-Year-Old Boys' },
   // kind 'placeholder' = a plain card holding the spot until your artwork for that case is ready
   // (swap it for kind 'image' + src + ar, like the WM3 newspaper). ar = height / width, r = tilt.
-  { id: 'dnd', kind: 'image', story: 'dnd', year: '1979', x: 4.5, y: 26, w: 28, ar: 2476 / 4177, z: 1,   // under the cassette's corner
+  { id: 'dnd', kind: 'image', story: 'dnd', year: '1979', x: 4.5, y: 26, w: 28, p: { x: 4, y: 11, w: 72 }, ar: 2476 / 4177, z: 1,   // under the cassette's corner
     src: 'assets/ui/JDEIII%20newspaper.png',
     hl: 'America Tonight: Role-play Tabletop Game Causes Teenage Suicide' },
-  { id: 'doja', kind: 'image', story: 'doja', year: '2022', x: 69.5, y: 53.5, w: 11.8, ar: 2158 / 1058, r: 11, z: 3,   // r = tilt (CSS)
+  { id: 'doja', kind: 'image', story: 'doja', year: '2022', x: 69.5, y: 53.5, w: 11.8, p: { x: 71, y: 72, w: 22 }, ar: 2158 / 1058, r: 11, z: 3,   // r = tilt (CSS)
     src: 'assets/ui/DojaCatPhone.png',
     hl: 'Phone notification: Pop Star goes live as she sells herself to the devil and shaves her head publicly' },
-  { id: 'montero', kind: 'image', story: 'montero', year: '2021', x: 66.9, y: 27.7, w: 26, ar: 947 / 2141, z: 1,
+  { id: 'montero', kind: 'image', story: 'montero', year: '2021', x: 66.9, y: 27.7, w: 26, p: { x: 30, y: 30, w: 66 }, ar: 947 / 2141, z: 1,
     src: 'assets/ui/LilNasXtweet.png',
     hl: 'Tweet: Viral Singer Encourages Satanism to Children??' },
 ];

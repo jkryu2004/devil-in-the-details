@@ -458,7 +458,9 @@ const Table = (() => {
     queue = fontsReady;
     HEADLINES.forEach((o) => {
       const { W, H } = dims(o);
-      const pos = `left:${o.x}%;top:${o.y}%;width:${(W / PX).toFixed(2)}%;aspect-ratio:${W}/${H};--r:0deg;z-index:${o.z || 1};`;
+      // two layouts: --lx/--ly/--lw = the wide table, --px/--py/--pw = phones held upright (o.p, % of a 9:16 table)
+      const lw = W / PX, P = o.p || { x: o.x, y: o.y, w: lw };
+      const pos = `--lx:${o.x}%;--ly:${o.y}%;--lw:${lw.toFixed(2)}%;--px:${P.x}%;--py:${P.y}%;--pw:${P.w}%;aspect-ratio:${W}/${H};--r:0deg;z-index:${o.z || 1};`;
       if (o.decor) {                                     // set dressing: not clickable, no hover
         const d = document.createElement('div'); d.className = 'obj-decor'; d.style.cssText = pos;
         d.innerHTML = '<div class="art-holder"></div>'; wrapEl.appendChild(d);

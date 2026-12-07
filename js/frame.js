@@ -118,9 +118,15 @@ const Frame = (() => {
     return cv;
   }
   function buildPNG(cv) {
-    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
+    // screens taller than wide (phones held upright): lay the frame out sideways and turn it 90°,
+    // so its long side runs down the screen. W/H/PW/PH below are in the frame's own (unturned) direction.
+    const turn = innerHeight > innerWidth;
+    const W = turn ? innerHeight : innerWidth, H = turn ? innerWidth : innerHeight;
+    const PW = turn ? cv.height : cv.width, PH = turn ? cv.width : cv.height;
+    if (turn) { c.translate(cv.width, 0); c.rotate(Math.PI / 2); }
     const src = tinted(); if (!src) return false;
     const { x0, y0, x1, y1, l, r } = CUT, fh = y1 - y0;
     const lw = l - x0, cw = r - l, rw = x1 - r;
@@ -129,8 +135,8 @@ const Frame = (() => {
     // the sides have no plain stretch of rail, so on screens squarer than the drawing (~1.95:1) the frame is
     // allowed to stretch up to 18% taller to close most of the gap above and below
     const sy = Math.min(s * 1.18, (H - pad * 2) / fh * dpr);
-    const top = Math.round((cv.height - fh * sy) / 2), left = Math.round(pad * dpr), right = cv.width - left;
-    const dh = Math.round(fh * sy), cx = Math.round(cv.width / 2 - cw * s / 2);
+    const top = Math.round((PH - fh * sy) / 2), left = Math.round(pad * dpr), right = PW - left;
+    const dh = Math.round(fh * sy), cx = Math.round(PW / 2 - cw * s / 2);
     const L = Math.round(lw * s), C = Math.round(cw * s), Rr = Math.round(rw * s);
     c.drawImage(src, x0, y0, lw, fh, left, top, L, dh);                          // left column
     c.drawImage(src, r, y0, rw, fh, right - Rr, top, Rr, dh);                     // right column

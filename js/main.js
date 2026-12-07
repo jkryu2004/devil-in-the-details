@@ -400,13 +400,23 @@ function runMaze(n, retry) {
     pad.innerHTML = '<span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><span></span><button data-d="1,0">▶</button><span></span><button data-d="0,1">▼</button><span></span>';
     pad.querySelectorAll('button').forEach((b) => (b.onclick = () => S.maze && S.maze.press(b.dataset.d.split(',').map(Number))));
     logEl().appendChild(pad); scrollLog();
+    // swipe on the minigame to move one space (touch and pen only; the mouse keeps the keyboard / arrow buttons)
+    let sx = null, sy = null;
+    v.onpointerdown = (e) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY; } };
+    v.onpointerup = (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18 || !S.maze) return;
+      S.maze.press(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+    };
+    v.onpointercancel = () => (sx = null);
     const own = (l) => (/^(your|a|an|the)\b/i.test(l) ? l : 'your ' + l);
     const labels = lv.items.map((i, k) => (k ? i.label : own(i.label)));   // "your" once, on the first item
     const list = labels.length > 1 ? labels.slice(0, -1).join(', ') + ' and ' + labels[labels.length - 1] : labels[0];
     const foes = lv.enemyName || (lv.enemy === 'cop' ? 'cops' : lv.enemy === 'gossip' ? 'gossips' : 'neighbors');
     overlay(`<h3>${lv.title}</h3><p>Collect ${list} and escape through the exit.</p>
       <button class="btn-lime" id="go">START</button>
-      <p class="keys">[use arrow keys/WASD to move and avoid the ${foes}]</p>`);
+      <p class="keys">[${matchMedia('(hover: none)').matches ? 'swipe or tap the arrows' : 'use arrow keys/WASD'} to move and avoid the ${foes}]</p>`);
     const startNow = () => { $('overlay').classList.remove('on'); removeEventListener('keydown', keyStart); S.maze && S.maze.start(); };
     const keyStart = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startNow(); } };
     addEventListener('keydown', keyStart);
@@ -445,7 +455,7 @@ function buildFrame() { Frame.build($('frame'), document.body.dataset.frame); }
 // small eye ornament after "DEVIL IN" (from the frame A artwork)
 $('titleOrn').setAttribute('viewBox', '1791 583 456 380');   // tight bounds of the ornament on the artboard
 $('titleOrn').innerHTML = `<defs>${FRAME_ART.defs}</defs>${FRAME_ART.ornament}`;
-Scenes.preload(Object.values(STORIES).flatMap((st) => Object.values(st.nodes).map((n) => n.art).filter(Boolean)));   // pixelate your scenes ahead of time
+Scenes.preload(Object.values(STORIES).flatMap((st) => Object.values(st.nodes).filter((n) => n.kind !== 'maze' && n.kind !== 'card').map((n) => n.art).filter(Boolean)));   // pixelate your scenes ahead of time
 buildFrame();
 const TITLE_LIGHT = .62;                                      // title-screen brightness (1 = same as the table)
 const paintTitleBg = () => Table.paint($('titleCanvas'), false, TITLE_LIGHT);   // same dithered tabletop as the headline table
