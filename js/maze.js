@@ -48,6 +48,9 @@ const Maze = (() => {
   const loadImg = (src) => {
     const i = new Image(); let tries = 0;
     i.onerror = () => { if (tries++ < 4) setTimeout(() => { i.src = `${src}?r=${tries}`; }, 400 * tries); };   // the local server can drop a request
+    // only count it as ready once its pixels are fully decoded: some browsers (Safari) report the size earlier,
+    // and drawing it then gives a blank copy that gets cached (the icon went missing, leaving only its green glow)
+    i.onload = () => { const done = () => (i.ready = true); i.decode ? i.decode().then(done, done) : done(); };
     i.src = src; return i;
   };
   const PORTRAITS = {
@@ -241,7 +244,7 @@ const Maze = (() => {
     }
     // which version to draw and how big; null until the art has loaded (the old 8×8 sprite is used meanwhile)
     function fitPortrait(art, fill = 0.96) {             // fill = share of the grid square the drawing may take up
-      if (!art || !L.tile || art.some((i) => !i.naturalWidth)) return null;
+      if (!art || !L.tile || art.some((i) => !i.ready || !i.naturalWidth)) return null;
       const room = L.tile * fill;                  // always stays inside its grid square
       const scale = (img) => Math.min(room / img.naturalWidth, room / img.naturalHeight);
       const size = (img, k) => ({ img, w: Math.round(img.naturalWidth * k), h: Math.round(img.naturalHeight * k), smooth: k % 1 !== 0 });
