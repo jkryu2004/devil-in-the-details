@@ -38,7 +38,7 @@ function addLine(line) {
     el = document.createElement('ul'); el.className = 'facts'; el.innerHTML = L.t.map((x) => `<li>${x}</li>`).join('');
   } else {
     el = document.createElement('p'); el.className = 'narr' + (L.kind ? ' ' + L.kind : '');
-    el.innerHTML = (L.spk ? `<span class="spk">${L.spk}</span>` : '') + L.t;
+    el.innerHTML = (L.spk ? `<span class="spk">${L.spk}</span>` : '') + (L.quote ? `<span class="q">${L.t}</span>` : L.t);
   }
   logEl().appendChild(el); scrollLog();
   return el;

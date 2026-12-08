@@ -192,15 +192,22 @@ const Maze = (() => {
 
     // extra = a bonus step (difficulty > 1 step per move): patrol only, or grab you if you're adjacent,
     // so a chaser never gains on a player who keeps moving — faster enemies just cover more ground.
+    // an opponent notices you only while you're inside the shaded square drawn around them (sight = tiles out from them)
+    const SIGHT = Math.max(1, cfg.sight ?? 1);
+    const MEMORY = cfg.memory ?? 0;
+    const sees = (e) => Math.abs(e.x - P.x) <= SIGHT && Math.abs(e.y - P.y) <= SIGHT;
     function stepEnemies(extra = false) {
       const d = bfs(g, P.x, P.y);
       for (const e of enemies) {
         const dist = d[e.y][e.x];
         const nbrs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => g[e.y + dy] && g[e.y + dy][e.x + dx] === 0 && !(e.x + dx === exit.x && e.y + dy === exit.y));
-        if (!extra) e.alert = dist <= cfg.sight;
         let mv;
-        if (extra ? dist <= 1 : e.alert && R() < (cfg.focus ?? 0.88)) {   // focus = chance a chaser keeps after you each step
+        if (extra ? dist <= 1 : sees(e) && R() < (cfg.focus ?? 0.88)) {   // focus = chance a chaser keeps after you each step
           mv = nbrs.find(([dx, dy]) => d[e.y + dy][e.x + dx] < dist);
+        }
+        if (!mv && !extra && e.mem > 0) {                                 // memory = steps an opponent keeps heading to where it last saw you
+          const dl = bfs(g, e.lx, e.ly);
+          mv = nbrs.find(([dx, dy]) => dl[e.y + dy][e.x + dx] < dl[e.y][e.x]);
         }
         if (!mv) {
           const fwd = nbrs.filter(([dx, dy]) => !(dx === -e.dir[0] && dy === -e.dir[1]));
@@ -208,6 +215,11 @@ const Maze = (() => {
           mv = pool.find(([dx, dy]) => dx === e.dir[0] && dy === e.dir[1] && R() < 0.7) || pool[Math.floor(R() * pool.length)];
         }
         if (mv) { e.x += mv[0]; e.y += mv[1]; e.dir = mv; }
+      }
+      for (const e of enemies) {                      // the "!" always matches where everyone stands right now
+        e.alert = sees(e);
+        if (e.alert) { e.lx = P.x; e.ly = P.y; e.mem = MEMORY; }
+        else if (!extra && e.mem > 0) e.mem = e.x === e.lx && e.y === e.ly ? 0 : e.mem - 1;
       }
       checkCaught();
     }
@@ -307,12 +319,16 @@ const Maze = (() => {
       for (const e of enemies) {
         if (e.alert) {
           ctx.fillStyle = `rgba(${ACC_RGB},.18)`;
-          ctx.fillRect((e.x - 1) * T, (e.y - 1) * T, T * 3, T * 3);
+          ctx.fillRect((e.x - SIGHT) * T, (e.y - SIGHT) * T, T * (2 * SIGHT + 1), T * (2 * SIGHT + 1));
         }
         if (ef) drawPortrait(ef, e.x, e.y); else sprite(cfg.enemy, e.x, e.y, e.dir[0] < 0, 0, ENEMY_BLUE);
         if (e.alert) {                                                  // "!" above them (below, on the top row)
           const by = e.y === 1 ? (e.y + 1) * T + 2 : e.y * T - 9;
           ctx.fillStyle = ACC; ctx.fillRect(e.x * T + 7, by, 2, 5); ctx.fillRect(e.x * T + 7, by + 6, 2, 2);
+        } else if (e.mem > 0) {                                         // "?" while they search the spot they last saw you
+          const by = e.y === 1 ? (e.y + 1) * T + 2 : e.y * T - 10, x = e.x * T + 5;
+          ctx.fillStyle = ACC;
+          ctx.fillRect(x, by, 6, 2); ctx.fillRect(x + 4, by + 2, 2, 2); ctx.fillRect(x + 2, by + 4, 2, 2); ctx.fillRect(x + 2, by + 7, 2, 2);
         }
       }
       // player

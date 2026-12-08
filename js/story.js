@@ -8,12 +8,12 @@
    - save / restore: stash the meters before a POV switch, bring them back after
    - d:         { a, b } meter change when the node is entered
    - lines:     what appears in the right-hand panel. Strings are narration; objects can be
-                { t, kind: 'speech' | 'thought' | 'sys' | 'divider' | 'facts', spk }
+                { t, kind: 'speech' | 'thought' | 'sys' | 'divider' | 'facts', spk, quote (true = real pull quote, shown in “ ” with the opening mark hung) }
    - choices:   [{ t, next, d, divider, reply }]
    - level:     maze settings. Difficulty knobs: cols/rows (odd numbers; bigger = more complex, same size on screen),
                 braid (0–1, extra loops to escape through; lower = harder), enemies,
                 steps (no longer used: opponents always move one space per move you make),
-                sight (how many tiles away enemies notice you), focus (0–1 chance a chaser keeps following each step)   (next can be '@table' or '@restart')
+                sight (how many tiles out from them enemies notice you — the shaded square around them), focus (0–1 chance a chaser keeps following each step), memory (steps an opponent keeps searching where it last saw you, shown as "?")   (next can be '@table' or '@restart')
    - kind:      'maze' | 'card' | 'feed'  (default: cutscene)
 */
 
@@ -49,7 +49,7 @@ const STORIES = {
         kind: 'maze',
         art: 'downtown',
         level: {
-          title: 'Level 1', seed: 11, cols: 19, rows: 11, braid: 0.3, enemy: 'neighbor', enemies: 1, steps: 1, sight: 2, focus: 0.65,
+          title: 'Level 1', seed: 11, cols: 19, rows: 11, braid: 0.3, enemy: 'neighbor', enemies: 1, steps: 1, sight: 1, focus: 0.88, memory: 1,
           items: [{ id: 'tee', label: 'black band t-shirt' }, { id: 'tape', label: 'Master of Puppets cassette' }],
           caughtLine: '"Does your mother know you dress like that?" A neighbor stops you on the sidewalk.',
         },
@@ -69,7 +69,7 @@ const STORIES = {
         kind: 'maze',
         art: 'library',
         level: {
-          title: 'Level 2', seed: 29, cols: 23, rows: 13, braid: 0.22, enemy: 'gossip', enemies: 2, steps: 1, sight: 3, focus: 0.75,
+          title: 'Level 2', seed: 29, cols: 23, rows: 13, braid: 0.22, enemy: 'gossip', enemies: 2, steps: 1, sight: 1, focus: 0.9, memory: 2,
           items: [{ id: 'book', label: 'Stephen King novel' }, { id: 'notebook', label: 'your notebook' }],
           caughtLine: 'Whispers follow you out the door: "I heard he\'s into the occult."',
         },
@@ -120,7 +120,7 @@ const STORIES = {
         art: 'road',
         who: 'Damien Echols',
         level: {
-          title: 'Level 3', seed: 47, cols: 35, rows: 19, braid: 0.14, enemy: 'cop', enemies: 3, steps: 1, sight: 3, focus: 0.85,
+          title: 'Level 3', seed: 47, cols: 35, rows: 19, braid: 0.14, enemy: 'cop', enemies: 3, steps: 1, sight: 2, focus: 0.88, memory: 1,
           items: [{ id: 'tee', label: 'black tee' }, { id: 'book', label: 'book' }, { id: 'vinyl', label: 'vinyl' }],
           finale: true,
         },
@@ -218,7 +218,7 @@ const STORIES = {
         kind: 'maze',
         art: 'dorm',
         level: {
-          title: 'Level 1', seed: 17, cols: 19, rows: 11, braid: 0.3, enemy: 'thought', enemyName: 'thoughts of your parents', enemies: 1, steps: 1, sight: 2, focus: 0.65,
+          title: 'Level 1', seed: 17, cols: 19, rows: 11, braid: 0.3, enemy: 'thought', enemyName: 'thoughts of your parents', enemies: 1, steps: 1, sight: 1, focus: 0.88, memory: 1,
           items: [{ id: 'dice', label: 'your dice' }, { id: 'mini', label: 'your character piece' }],
           caughtLine: '"You should be studying." Your parents\' voice won\'t leave your head.',
         },
@@ -244,7 +244,7 @@ const STORIES = {
         kind: 'maze',
         art: 'tunnels',
         level: {
-          title: 'Level 2', seed: 37, cols: 23, rows: 13, braid: 0.22, enemy: 'search', enemyName: 'search-party flashlights', enemies: 2, steps: 1, sight: 3, focus: 0.75,
+          title: 'Level 2', seed: 37, cols: 23, rows: 13, braid: 0.22, enemy: 'search', enemyName: 'search-party flashlights', enemies: 2, steps: 1, sight: 1, focus: 0.9, memory: 2,
           items: [{ id: 'mini', label: 'your D&D pieces' }, { id: 'dice', label: 'your dice' }, { id: 'note', label: 'your note' }],
           caughtLine: 'A flashlight beam swings across the pipes and stops on you.',
         },
@@ -276,7 +276,7 @@ const STORIES = {
         kind: 'maze',
         art: 'station',
         level: {
-          title: 'Level 3', seed: 53, cols: 31, rows: 17, braid: 0.16, enemy: 'stranger', enemyName: 'people who recognize you from the news', enemies: 3, steps: 1, sight: 3, focus: 0.8,
+          title: 'Level 3', seed: 53, cols: 31, rows: 17, braid: 0.16, enemy: 'stranger', enemyName: 'people who recognize you from the news', enemies: 3, steps: 1, sight: 2, focus: 0.88, memory: 1,
           items: [{ id: 'ticket', label: 'a bus ticket' }, { id: 'cap', label: 'a cap' }, { id: 'shades', label: 'sunglasses' }],
           caughtLine: '"Hey… aren\'t you that kid from the news?"',
         },
@@ -348,11 +348,11 @@ const STORIES = {
         kind: 'maze',
         art: 'vanity',
         level: {
-          title: 'Level 1', seed: 19, cols: 19, rows: 11, braid: 0.3, enemy: 'hater', enemyName: 'haters', enemies: 1, steps: 1, sight: 2, focus: 0.65,
-          items: [{ id: 'phone', label: 'your phone' }, { id: 'razor', label: 'a razor' }],
+          title: 'Level 1', seed: 19, cols: 19, rows: 11, braid: 0.3, enemy: 'hater', enemyName: 'haters', enemies: 1, steps: 1, sight: 1, focus: 0.88, memory: 1,
+          items: [{ id: 'phone', label: 'your phone' }, { id: 'razor', label: 'scissors' }],
           caughtLine: '"Girl… are you okay??" The haters got in your head.',
         },
-        lines: [{ kind: 'sys', t: 'LEVEL 1 — collect your phone and a razor before the haters get a chance to get in your head.' }],
+        lines: [{ kind: 'sys', t: 'LEVEL 1 — collect your phone and scissors before the haters get a chance to get in your head.' }],
         pickup: { phone: { b: 6 }, razor: { b: 10 } },
         next: 'live',
       },
@@ -388,7 +388,7 @@ const STORIES = {
         kind: 'maze',
         art: 'scarlet',
         level: {
-          title: 'Level 2', seed: 43, cols: 23, rows: 13, braid: 0.22, enemy: 'streamer', enemyName: 'conspiracy streamers', enemies: 2, steps: 1, sight: 3, focus: 0.75,
+          title: 'Level 2', seed: 43, cols: 23, rows: 13, braid: 0.22, enemy: 'streamer', enemyName: 'conspiracy streamers', enemies: 2, steps: 1, sight: 1, focus: 0.9, memory: 2,
           items: [{ id: 'gown', label: 'the Schiaparelli gown' }, { id: 'sketch', label: 'the tattoo sketch' }, { id: 'spider', label: 'the spider' }],
           caughtLine: '"PROOF she sold her soul (you won\'t believe #3)." Another video goes up.',
         },
@@ -413,7 +413,7 @@ const STORIES = {
         lines: [
           { kind: 'divider', t: '2023' },
           'You release "Paint the Town Red," which uses devil imagery to mock those rumors.',
-          { kind: 'speech', spk: 'You', t: "It's just funny. The second that I get to feeling like I'm free and I feel cool, motherf---ers are like 'you're not okay,' but I'm like chill… If you really have love for me and really are concerned about me, I do want you to know that this isn't a cry for help or an issue of any sort. This is just me." },
+          { kind: 'speech', quote: true, spk: 'You', t: "It's just funny. The second that I get to feeling like I'm free and I feel cool, motherfuckers are like 'you're not okay,' but I'm like chill… If you really have love for me and really are concerned about me, I do want you to know that this isn't a cry for help or an issue of any sort. This is just me." },
           { kind: 'sys', t: '— Doja Cat, August 2022' },
         ],
         choices: [
@@ -473,7 +473,7 @@ const STORIES = {
         kind: 'maze',
         art: 'letter',
         level: {
-          title: 'Level 1', seed: 13, cols: 19, rows: 11, braid: 0.3, enemy: 'gossip', enemyName: 'gossips', enemies: 1, steps: 1, sight: 2, focus: 0.65,
+          title: 'Level 1', seed: 13, cols: 19, rows: 11, braid: 0.3, enemy: 'gossip', enemyName: 'gossips', enemies: 1, steps: 1, sight: 1, focus: 0.88, memory: 1,
           items: [{ id: 'letter', label: 'the letter to 14-year-old you' }, { id: 'flag', label: 'a pride flag' }],
           caughtLine: '"You know what the Bible says about that." The old fear catches up with you.',
         },
@@ -507,7 +507,7 @@ const STORIES = {
         kind: 'maze',
         art: 'hell',
         level: {
-          title: 'Level 2', seed: 31, cols: 23, rows: 13, braid: 0.32, enemy: 'hater', enemyName: 'hate comments', enemies: 2, steps: 1, sight: 2, focus: 0.6,
+          title: 'Level 2', seed: 31, cols: 23, rows: 13, braid: 0.32, enemy: 'hater', enemyName: 'hate comments', enemies: 2, steps: 1, sight: 1, focus: 0.9, memory: 2,
           items: [{ id: 'snake', label: 'the snake' }, { id: 'gavel', label: 'the gavel' }, { id: 'crown', label: 'the crown from Hell' }],
           caughtLine: '"Satanist." "Groomer." "Go back to country music." The comments pile up.',
         },
@@ -536,7 +536,7 @@ const STORIES = {
       reply: {
         art: 'response', d: { b: 15 },
         lines: [
-          { kind: 'speech', spk: 'You', t: 'I spent my entire teenage years hating myself because of the shit y\'all preached would happen to me because I was gay. So I hope u are mad, stay mad, feel the same anger you teach us to have towards ourselves.' },
+          { kind: 'speech', quote: true, spk: 'You', t: 'I spent my entire teenage years hating myself because of the shit y\'all preached would happen to me because I was gay. So I hope u are mad, stay mad, feel the same anger you teach us to have towards ourselves.' },
           { kind: 'sys', t: '— Lil Nas X, March 26, 2021' },
         ],
         choices: [{ t: 'What really happened', next: 'facts' }],

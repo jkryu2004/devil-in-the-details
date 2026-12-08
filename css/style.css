@@ -284,6 +284,10 @@ body[data-accent="blue"] .art.flashback > * { filter: url(#duotone-blue); }
 body[data-accent="blue"][data-theme="dark"] .bar i { background: var(--sky); }
 body[data-accent="blue"][data-theme="dark"] .log p.narr.speech { border-left-color: var(--sky); }
 .log p.narr .spk { display: block; font-family: var(--f-pixel); font-size: .95em; color: var(--pink-text); margin-bottom: 4px; }
+/* pull quotes: curly quotes, with the opening mark hung outside the text so every line starts flush (hanging punctuation) */
+.log p.narr .q { display: block; position: relative; }
+.log p.narr .q::before { content: '\201C'; position: absolute; right: 100%; }
+.log p.narr .q::after { content: '\201D'; }
 .log p.narr.thought { font-style: italic; opacity: .9; }
 .log ul.facts { margin: 0; padding-left: 1.1em; font-size: clamp(15px, 2.1vh, 22px); line-height: 1.2; animation: fadeup .6s both; }
 .log .sys { font-family: var(--f-pixel); font-size: clamp(18px, 2.4vh, 25px); color: var(--pink-text); line-height: 1; animation: fadeup .4s both; }
